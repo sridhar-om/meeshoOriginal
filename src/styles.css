@@ -1,1 +1,44 @@
-/* You can add global styles to this file, and also import other style files */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --meesho-primary: #9f2089;
+  --meesho-primary-dark: #7a1669;
+  --meesho-primary-light: #f5e6f3;
+  --meesho-text-dark: #1c1c1c;
+  --meesho-text-medium: #4d4d4d;
+  --meesho-text-light: #666666;
+  --meesho-border: #e0e0e0;
+  --meesho-bg: #ffffff;
+  --meesho-search-bg: #f5f5f5;
+  --meesho-hover-bg: #fdf4fc;
+  --header-height: 72px;
+  --navbar-height: 48px;
+}
+
+html, body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  color: var(--meesho-text-dark);
+  background: var(--meesho-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+ul, ol {
+  list-style: none;
+}

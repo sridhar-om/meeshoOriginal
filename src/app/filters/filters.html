@@ -1,0 +1,129 @@
+<aside class="filters-sidebar">
+
+  <!-- Header row -->
+  <div class="filters-header">
+    <span class="filters-title">Filters</span>
+    <button class="clear-all-btn" *ngIf="hasActiveFilters()" (click)="clearAll()">CLEAR ALL</button>
+  </div>
+
+  <div class="filters-divider"></div>
+
+  <!-- Sort By -->
+  <div class="sort-section">
+    <p class="sort-label">Sort By</p>
+    <div class="sort-dropdown" [class.open]="sortOpen">
+      <button class="sort-trigger" (click)="toggleSort()">
+        <span>{{ getSortLabel() }}</span>
+        <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="M6 9l6 6 6-6" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <ul class="sort-menu" *ngIf="sortOpen">
+        <li
+          class="sort-option"
+          *ngFor="let opt of sortOptions"
+          [class.selected]="opt.value === sortValue"
+          (click)="selectSort(opt.value)"
+        >
+          <span class="sort-radio">
+            <span class="sort-radio-inner" *ngIf="opt.value === sortValue"></span>
+          </span>
+          {{ opt.label }}
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="filters-divider"></div>
+
+  <!-- Filter Sections -->
+  <div class="filter-section" *ngFor="let f of filters">
+
+    <!-- Accordion header -->
+    <button class="filter-section-header" (click)="toggleFilter(f)">
+      <span class="filter-section-label">{{ f.label }}</span>
+      <svg
+        class="filter-chevron"
+        [class.rotated]="f.open"
+        width="14" height="14" viewBox="0 0 24 24" fill="none"
+      >
+        <path d="M6 9l6 6 6-6" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <!-- Accordion body -->
+    <div class="filter-body" [class.open]="f.open">
+
+      <!-- Searchable input -->
+      <div class="filter-search-wrap" *ngIf="f.searchable && f.open">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <circle cx="11" cy="11" r="7" stroke="#aaa" stroke-width="2"/>
+          <path d="M21 21l-4.35-4.35" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input
+          class="filter-search"
+          [(ngModel)]="f.searchQuery"
+          placeholder="Search"
+        />
+      </div>
+
+      <!-- Checkbox list -->
+      <div class="filter-options" *ngIf="f.type === 'checkbox' || f.type === 'rating'">
+        <label
+          class="filter-option-row"
+          *ngFor="let opt of filteredOptions(f)"
+        >
+          <span class="custom-checkbox" [class.checked]="opt.checked" (click)="opt.checked = !opt.checked">
+            <svg *ngIf="opt.checked" width="10" height="10" viewBox="0 0 12 12" fill="none">
+              <path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="option-label" [class.checked-label]="opt.checked">{{ opt.label }}</span>
+        </label>
+      </div>
+
+      <!-- Pill options -->
+      <div class="pill-options" *ngIf="f.type === 'pill'">
+        <button
+          class="filter-pill"
+          *ngFor="let p of f.pillOptions"
+          [class.selected]="p.selected"
+          (click)="togglePill(p)"
+        >
+          {{ p.label }}
+        </button>
+      </div>
+
+      <!-- Price range -->
+      <div class="price-range-wrap" *ngIf="f.type === 'price'">
+        <div class="price-inputs">
+          <div class="price-input-box">
+            <span class="rupee">₹</span>
+            <input type="number" [(ngModel)]="f.selectedMin" [min]="f.minPrice ?? 0" [max]="f.selectedMax ?? 5000" class="price-input" />
+          </div>
+          <span class="price-dash">—</span>
+          <div class="price-input-box">
+            <span class="rupee">₹</span>
+            <input type="number" [(ngModel)]="f.selectedMax" [min]="f.selectedMin ?? 0" [max]="f.maxPrice ?? 5000" class="price-input" />
+          </div>
+        </div>
+        <input
+          type="range"
+          class="price-slider"
+          [(ngModel)]="f.selectedMax"
+          [min]="f.minPrice ?? 0"
+          [max]="f.maxPrice ?? 5000"
+          step="50"
+        />
+        <div class="price-range-labels">
+          <span>₹{{ f.minPrice ?? 0 }}</span>
+          <span>₹{{ f.maxPrice ?? 5000 }}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="filters-divider"></div>
+  </div>
+
+</aside>

@@ -1,0 +1,362 @@
+.filters-sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: #fff;
+  border-right: 1px solid #f0f0f0;
+  font-family: inherit;
+  padding-bottom: 32px;
+  animation: sidebarIn 0.3s ease both;
+  margin-right: 20px;
+}
+
+@keyframes sidebarIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Header */
+.filters-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 16px 16px;
+}
+
+.filters-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1c1c1c;
+  letter-spacing: 0.01em;
+}
+
+.clear-all-btn {
+  font-size: 12px;
+  font-weight: 600;
+  color: #9f2089;
+  background: none;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  padding: 0;
+  transition: opacity 0.15s;
+}
+
+.clear-all-btn:hover { opacity: 0.7; }
+
+.filters-divider {
+  height: 1px;
+  background: #f0f0f0;
+  margin: 0;
+}
+
+/* Sort */
+.sort-section {
+  padding: 14px 16px;
+}
+
+.sort-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1c1c1c;
+  margin-bottom: 10px;
+}
+
+.sort-dropdown {
+  position: relative;
+}
+
+.sort-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.sort-trigger:hover { border-color: #9f2089; }
+
+.sort-dropdown.open .sort-trigger { border-color: #9f2089; }
+
+.chevron {
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+.sort-dropdown.open .chevron {
+  transform: rotate(180deg);
+}
+
+.sort-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  z-index: 100;
+  list-style: none;
+  padding: 4px 0;
+  margin: 0;
+  animation: menuDrop 0.18s ease both;
+}
+
+@keyframes menuDrop {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sort-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.sort-option:hover { background: #fdf4fc; }
+.sort-option.selected { color: #9f2089; font-weight: 600; }
+
+.sort-radio {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #9f2089;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sort-radio-inner {
+  width: 6px;
+  height: 6px;
+  background: #9f2089;
+  border-radius: 50%;
+}
+
+/* Filter Accordion */
+.filter-section {
+  overflow: hidden;
+}
+
+.filter-section-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.filter-section-header:hover { background: #fafafa; }
+
+.filter-section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1c1c1c;
+}
+
+.filter-chevron {
+  transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+  flex-shrink: 0;
+}
+
+.filter-chevron.rotated { transform: rotate(180deg); }
+
+/* Filter body collapse/expand */
+.filter-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.32s cubic-bezier(0.4,0,0.2,1), opacity 0.25s ease;
+  opacity: 0;
+  padding: 0 16px;
+}
+
+.filter-body.open {
+  max-height: 400px;
+  opacity: 1;
+  padding: 0 16px 14px;
+}
+
+/* Searchable input */
+.filter-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  background: #fafafa;
+}
+
+.filter-search {
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 13px;
+  color: #333;
+  width: 100%;
+}
+
+.filter-search::placeholder { color: #aaa; }
+
+/* Checkbox rows */
+.filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 200px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #e0c8dd transparent;
+}
+
+.filter-options::-webkit-scrollbar { width: 4px; }
+.filter-options::-webkit-scrollbar-thumb { background: #e0c8dd; border-radius: 2px; }
+
+.filter-option-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 2px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.1s;
+  user-select: none;
+}
+
+.filter-option-row:hover { background: #fdf4fc; }
+
+.custom-checkbox {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #ccc;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s;
+  cursor: pointer;
+}
+
+.custom-checkbox.checked {
+  background: #9f2089;
+  border-color: #9f2089;
+}
+
+.option-label {
+  font-size: 13px;
+  color: #444;
+  line-height: 1.3;
+  transition: color 0.12s;
+}
+
+.option-label.checked-label { color: #9f2089; font-weight: 500; }
+
+/* Pill options */
+.pill-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-pill {
+  padding: 5px 14px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #444;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.filter-pill:hover {
+  border-color: #9f2089;
+  color: #9f2089;
+}
+
+.filter-pill.selected {
+  background: #9f2089;
+  border-color: #9f2089;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Price range */
+.price-range-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.price-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.price-input-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 6px 8px;
+  gap: 4px;
+  background: #fafafa;
+}
+
+.rupee {
+  font-size: 13px;
+  color: #555;
+  flex-shrink: 0;
+}
+
+.price-input {
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 13px;
+  width: 100%;
+  color: #333;
+  min-width: 0;
+}
+
+.price-dash {
+  font-size: 14px;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.price-slider {
+  width: 100%;
+  accent-color: #9f2089;
+  cursor: pointer;
+  height: 4px;
+}
+
+.price-range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #888;
+}

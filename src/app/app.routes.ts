@@ -1,3 +1,29 @@
 import { Routes } from '@angular/router';
+import { Tshirts } from './tshirts/tshirts';
+import { Sarees } from './sarees/sarees';
+import { LandingPage } from './landing-page/landing-page';
+import { ProductDetail } from './product-detail/product-detail';
+import { Cart } from './cart/cart';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+    {
+        path:'',
+        component:LandingPage
+    },
+    {
+        path:'T-Shirts',
+        component:Tshirts
+    },
+    {
+        path:'Sarees',
+        component:Sarees
+    },
+    {
+        path: 'cart',
+        component: Cart
+    },
+    {
+        path: ':slug/p/:id',
+        component: ProductDetail
+    }
+];

@@ -1,0 +1,117 @@
+<header class="header">
+  <div class="header-inner">
+
+    <!-- Logo -->
+    <a routerLink="/" class="logo-link" aria-label="Meesho Home">
+        <img src="/images/meeshoLogo.svg" alt="Meesho Logo" class="logo-image">
+    </a>
+
+    <!-- Search Bar -->
+    <div class="search-wrapper">
+      <div class="search-bar">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <circle cx="11" cy="11" r="8" stroke="#9F2089" stroke-width="2"/>
+          <path d="M21 21l-4.35-4.35" stroke="#9F2089" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Try Saree, Kurti or Search by Product Code"
+          [(ngModel)]="searchQuery"
+          (keyup.enter)="onSearch()"
+          aria-label="Search products"
+        />
+        <button class="search-btn" (click)="onSearch()" aria-label="Search">
+          Search
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="header-actions">
+
+        <!-- Become Supplier -->
+      <div class="action-item supplier-action">
+        <div class="action-icon-wrap">
+          <!-- <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="7" width="18" height="14" rx="2" stroke="#4d4d4d" stroke-width="1.8"/>
+            <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" stroke="#4d4d4d" stroke-width="1.8"/>
+            <path d="M12 12v4M10 14h4" stroke="#4d4d4d" stroke-width="1.8" stroke-linecap="round"/>
+          </svg> -->
+          <a>Become a Supplier</a>
+        </div>
+        <!-- <div class="action-text-group">
+          <span class="action-label">Become</span>
+          <span class="action-sub">a Supplier</span>
+        </div> -->
+      </div>
+
+      <!-- Wishlist -->
+      <div class="action-item">
+        <div class="action-icon-wrap">
+          <!-- <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" stroke="#4d4d4d" stroke-width="1.8" fill="none"/>
+          </svg> -->
+          <a>Investor Relations</a>
+        </div>
+        <!-- <div class="action-text-group">
+          <span class="action-label">Wishlist</span>
+        </div> -->
+      </div>
+
+      <!-- Profile -->
+      <div class="action-item profile-action">
+        <div class="action-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="4" stroke="#4d4d4d" stroke-width="1.8"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#4d4d4d" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="action-text-group">
+          <span class="action-label">Profile</span>
+          <span class="action-sub">Login / Register</span>
+        </div>
+        <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none">
+          <path d="M6 9l6 6 6-6" stroke="#4d4d4d" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Profile Dropdown -->
+        <div class="profile-dropdown">
+          <div class="dropdown-top">
+            <p class="dropdown-greeting">Hello, sign in</p>
+            <p class="dropdown-sub">for the best experience</p>
+            <button class="dropdown-login-btn">Login / Register</button>
+          </div>
+          <ul class="dropdown-menu">
+            <li><a href="#">Orders & Returns</a></li>
+            <li><a href="#">Coupons & Cashback</a></li>
+            <li><a href="#">Meesho Credit</a></li>
+            <li><a href="#">Saved Addresses</a></li>
+            <li><a href="#">Notifications</a></li>
+            <li class="divider"></li>
+            <li><a href="#">Supplier Login</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Cart -->
+      <a routerLink="/cart" class="action-item cart-action">
+        <div class="action-icon-wrap">
+          <div class="cart-badge-wrap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="#4d4d4d" stroke-width="1.8" stroke-linejoin="round"/>
+              <line x1="3" y1="6" x2="21" y2="6" stroke="#4d4d4d" stroke-width="1.8"/>
+              <path d="M16 10a4 4 0 01-8 0" stroke="#4d4d4d" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="cart-count">{{ cartService.cartCount() }}</span>
+          </div>
+        </div>
+        <div class="action-text-group">
+          <span class="action-label">Cart</span>
+        </div>
+      </a>
+    </div>
+  </div>
+  
+</header>
+

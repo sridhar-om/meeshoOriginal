@@ -1,0 +1,72 @@
+<div class="hero-section">
+    <img src="images/heroSection.webp">
+    <div class="hero-section-content">
+        <div class="hero-section-caption">
+            <div class="hero-section-title">
+                Smart Shopping
+            </div>
+            <div class="hero-section-title">
+                Trusted by Millions
+            </div>
+        </div>
+        <div class="hero-section-shop-now">
+            <button class="shop-now-btn">
+                Shop Now
+            </button>
+        </div>
+    </div>
+</div>
+<!-- SECTION 2 — Pill Trust Bar
+═══════════════════════════════════════════ -->
+<section class="pill-bar-section">
+    <div class="pill-bar">
+        <div class="pill-item">
+            <span class="pill-emoji">🛵</span>
+            <span class="pill-text">7 Days Easy Return</span>
+        </div>
+        <div class="pill-divider"></div>
+        <div class="pill-item">
+            <span class="pill-emoji">💳</span>
+            <span class="pill-text">Cash on Delivery</span>
+        </div>
+        <div class="pill-divider"></div>
+        <div class="pill-item">
+            <span class="pill-emoji">🏷️</span>
+            <span class="pill-text">Lowest Prices</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+       SECTION 3 — Arch Category Icons
+  ═══════════════════════════════════════════ -->
+<section class="arch-categories-section">
+    <div class="arch-categories-inner">
+        <a href="#" class="arch-card" *ngFor="let cat of archCategories; let i = index"
+            [style.animation-delay]="(i * 0.06) + 's'" (click)="$event.preventDefault()">
+            <div class="arch-img-wrap">
+                <div class="arch-bg"></div>
+                <img [src]="cat.image" [alt]="cat.label" class="arch-img" loading="lazy" />
+            </div>
+            <p class="arch-label" [class.purple]="cat.purple">{{ cat.label }}</p>
+        </a>
+    </div>
+</section>
+<section>
+    <div class="gold-product-section">
+        <img src="images/GoldProducts.webp">
+        <div class="gold-shop-now-div">
+            <a class="gold-shop-now-btn">Shop Now</a>
+        </div>
+        <div class="gold-section">
+            <img class="gold-card" src="images/Lehangas.webp">
+            <img class="gold-card" src="images/Menwear.webp">
+            <img class="gold-card" src="images/sarees.webp">
+            <img class="gold-card" src="images/jewellery.webp">
+        </div>
+    </div>
+</section>
+<section class="shop-layout">
+    <app-filters class="filters-layout"></app-filters>
+    <app-products class="products-layout"></app-products>
+</section>
