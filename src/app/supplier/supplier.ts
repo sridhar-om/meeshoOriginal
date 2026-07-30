@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Productsmaster } from '../services/productsmaster';
 
 export interface SupplierProduct {
   id: number;
@@ -20,8 +21,6 @@ export interface SupplierProduct {
   styleUrl: './supplier.css'
 })
 export class Supplier implements OnInit {
-  private readonly STORAGE_KEY = 'meesho_supplier_products';
-
   products: SupplierProduct[] = [];
   
   // Search & Filter
@@ -50,67 +49,45 @@ export class Supplier implements OnInit {
 
   categories = ['Electronics', 'Ethnic Wear', 'Sarees', 'Men Wear', 'Home Decor', 'Beauty', 'Footwear'];
 
+  constructor(private productService: Productsmaster) {}
+
   ngOnInit(): void {
     this.loadProducts();
   }
 
   loadProducts(): void {
-    try {
-      const stored = localStorage.getItem(this.STORAGE_KEY);
-      if (stored) {
-        this.products = JSON.parse(stored);
-      } else {
-        // Initial Default Data featuring user's requested sample
-        this.products = [
-          {
-            id: 1,
-            productName: "Laptop",
-            category: "Electronics",
-            description: "16GB RAM, 512GB SSD",
-            price: 64999.99,
-            stock: 20,
-            imageUrl: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=500&q=80"
-          },
-          {
-            id: 2,
-            productName: "Floral Embroidered Anarkali Kurta",
-            category: "Ethnic Wear",
-            description: "Rayon Slub embroidered kurta with dupatta",
-            price: 349.00,
-            stock: 50,
-            imageUrl: "/images/EthnicWear.webp"
-          },
-          {
-            id: 3,
-            productName: "Banarasi Silk Saree",
-            category: "Sarees",
-            description: "Traditional woven design saree with blouse piece",
-            price: 899.00,
-            stock: 15,
-            imageUrl: "/images/sarees.webp"
-          }
-        ];
-        this.saveProducts();
+    this.productService.getProducts().subscribe({
+      next: (data: any) => {
+        console.log('Backend response from GetAllProducts:', data);
+        // Map response to handle potential PascalCase or camelCase backend fields & primary keys
+        const list = Array.isArray(data) ? data : (data?.data || data?.result || []);
+        this.products = list.map((item: any) => ({
+          id: item.id ?? item.Id ?? item.productId ?? item.ProductId ?? item.mProductId ?? item.MProductId ?? item.userId ?? item.UserId ?? 0,
+          productName: item.productName ?? item.ProductName ?? item.name ?? item.Name ?? '',
+          category: item.category ?? item.Category ?? 'Electronics',
+          description: item.description ?? item.Description ?? '',
+          price: item.price ?? item.Price ?? 0,
+          stock: item.stock ?? item.Stock ?? item.quantity ?? item.Quantity ?? 0,
+          imageUrl: item.imageUrl ?? item.ImageUrl ?? item.image ?? item.Image ?? ''
+        }));
+      },
+      error: (err) => {
+        console.error('Error loading products from database:', err);
+        this.triggerToast('Error connecting to backend database.');
       }
-    } catch (e) {
-      console.error('Error loading supplier products:', e);
-    }
+    });
   }
 
-  saveProducts(): void {
-    try {
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.products));
-    } catch (e) {
-      console.error('Error saving supplier products:', e);
-    }
-  }
 
   get filteredProducts(): SupplierProduct[] {
     return this.products.filter(p => {
-      const matchesSearch = p.productName.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-                            p.description.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-                            p.category.toLowerCase().includes(this.searchTerm.toLowerCase());
-      const matchesCategory = this.selectedCategory === 'All' || p.category === this.selectedCategory;
+      const name = p.productName || '';
+      const desc = p.description || '';
+      const cat = p.category || '';
+      const matchesSearch = name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+                            desc.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+                            cat.toLowerCase().includes(this.searchTerm.toLowerCase());
+      const matchesCategory = this.selectedCategory === 'All' || cat === this.selectedCategory;
       return matchesSearch && matchesCategory;
     });
   }
@@ -119,7 +96,7 @@ export class Supplier implements OnInit {
     this.isEditMode = false;
     this.editingId = null;
     this.formData = {
-      id: Date.now(),
+      id: 0,
       productName: '',
       category: 'Electronics',
       description: '',
@@ -155,32 +132,76 @@ export class Supplier implements OnInit {
       this.formData.imageUrl = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80';
     }
 
-    if (this.isEditMode && this.editingId !== null) {
-      const index = this.products.findIndex(p => p.id === this.editingId);
-      if (index !== -1) {
-        this.products[index] = { ...this.formData };
-        this.triggerToast('Product updated successfully!');
-      }
-    } else {
-      const newProduct: SupplierProduct = {
-        ...this.formData,
-        id: Date.now()
-      };
-      this.products.unshift(newProduct);
-      this.triggerToast('Product added successfully!');
-    }
+    const isEdit = this.isEditMode;
+    const currentId = this.editingId;
+    const updatedForm = { ...this.formData };
 
-    this.saveProducts();
+    // 1. Immediately close the modal so the UI never freezes or remains stuck
     this.closeModal();
+
+    if (isEdit && currentId !== null) {
+      // 2. Optimistically update local array for instant visual feedback
+      const index = this.products.findIndex(p => p.id === currentId);
+      if (index !== -1) {
+        this.products[index] = { ...updatedForm, id: currentId };
+      }
+      this.triggerToast('Product updated successfully!');
+
+      const payload = {
+        ...updatedForm,
+        id: currentId,
+        productId: currentId,
+        Id: currentId,
+        ProductId: currentId
+      };
+
+      // 3. Perform backend API sync in background
+      this.productService.updateProduct(currentId, payload).subscribe({
+        next: () => {
+          this.loadProducts();
+        },
+        error: (err) => {
+          console.log('Update backend response:', err);
+          this.loadProducts();
+        }
+      });
+    } else {
+      // Add Product
+      this.triggerToast('Adding product...');
+      const { id, ...newProduct } = updatedForm;
+
+      this.productService.addProduct(newProduct).subscribe({
+        next: () => {
+          this.triggerToast('Product added successfully!');
+          this.loadProducts();
+        },
+        error: (err) => {
+          console.log('Add backend response:', err);
+          this.loadProducts();
+        }
+      });
+    }
   }
 
   deleteProduct(id: number, name: string): void {
     if (confirm(`Are you sure you want to delete "${name}"?`)) {
+      // Optimistically remove from list immediately
       this.products = this.products.filter(p => p.id !== id);
-      this.saveProducts();
       this.triggerToast('Product deleted successfully!');
+
+      this.productService.deleteProduct(id).subscribe({
+        next: () => {
+          this.loadProducts();
+        },
+        error: (err) => {
+          console.log('Delete backend response:', err);
+          this.loadProducts();
+        }
+      });
     }
   }
+
+
 
   triggerToast(msg: string): void {
     this.toastMessage = msg;
@@ -190,3 +211,4 @@ export class Supplier implements OnInit {
     }, 3000);
   }
 }
+
