@@ -31,20 +31,11 @@
     <div class="header-actions">
 
         <!-- Become Supplier -->
-      <div class="action-item supplier-action">
+      <a routerLink="/supplier" routerLinkActive="active-supplier" class="action-item supplier-action" style="text-decoration: none; color: inherit;">
         <div class="action-icon-wrap">
-          <!-- <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <rect x="3" y="7" width="18" height="14" rx="2" stroke="#4d4d4d" stroke-width="1.8"/>
-            <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" stroke="#4d4d4d" stroke-width="1.8"/>
-            <path d="M12 12v4M10 14h4" stroke="#4d4d4d" stroke-width="1.8" stroke-linecap="round"/>
-          </svg> -->
-          <a>Become a Supplier</a>
+          <span>Become a Supplier</span>
         </div>
-        <!-- <div class="action-text-group">
-          <span class="action-label">Become</span>
-          <span class="action-sub">a Supplier</span>
-        </div> -->
-      </div>
+      </a>
 
       <!-- Wishlist -->
       <div class="action-item">
@@ -97,7 +88,7 @@
             <li><a href="#">Saved Addresses</a></li>
             <li><a href="#">Notifications</a></li>
             <li class="divider"></li>
-            <li><a href="#">Supplier Login</a></li>
+            <li><a routerLink="/supplier">Supplier Login</a></li>
           </ul>
         </div>
       </div>

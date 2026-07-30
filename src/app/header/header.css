@@ -288,6 +288,19 @@
   font-size: 13px;
 }
 
+.supplier-action.active-supplier {
+  background: #fdf2fc;
+  color: #9f2089 !important;
+  font-weight: 700;
+  border-bottom: 2.5px solid #9f2089;
+  border-radius: 4px;
+}
+
+.supplier-action.active-supplier span {
+  color: #9f2089 !important;
+  font-weight: 700;
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .search-btn {

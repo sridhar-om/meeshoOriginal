@@ -2,13 +2,13 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Navbar } from '../navbar/navbar';
-import { RouterLink } from "@angular/router";
+import { RouterLink, RouterLinkActive } from "@angular/router";
 import { CartService } from '../cart.service';
 import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-header',
-  imports: [CommonModule, FormsModule, Navbar, RouterLink],
+  imports: [CommonModule, FormsModule, Navbar, RouterLink, RouterLinkActive],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
