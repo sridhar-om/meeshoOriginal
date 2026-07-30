@@ -4,6 +4,7 @@ import { Sarees } from './sarees/sarees';
 import { LandingPage } from './landing-page/landing-page';
 import { ProductDetail } from './product-detail/product-detail';
 import { Cart } from './cart/cart';
+import { Login } from './login/login';
 
 export const routes: Routes = [
     {
@@ -11,9 +12,21 @@ export const routes: Routes = [
         component:LandingPage
     },
     {
-        path:'T-Shirts',
-        component:Tshirts
+        path: 'login',
+        component: Login
     },
+    {
+        path: 'auth',
+        component: Login
+    },
+    {
+        path: 'loginpage',
+        component: Login
+    },
+    // {
+    //     path:'T-Shirts',
+    //     component:Tshirts
+    // },
     {
         path:'Sarees',
         component:Sarees

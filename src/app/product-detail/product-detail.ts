@@ -3,6 +3,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { ProductService, Product } from '../product.service';
 import { CartService } from '../cart.service';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-product-detail',
@@ -14,6 +15,7 @@ export class ProductDetail implements OnInit {
   private route = inject(ActivatedRoute);
   private productService = inject(ProductService);
   private cartService = inject(CartService);
+  private authService = inject(AuthService);
   private router = inject(Router);
 
   protected readonly Math = Math;
@@ -127,6 +129,11 @@ export class ProductDetail implements OnInit {
   }
 
   buyNow() {
+    if (!this.authService.isLoggedIn()) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
     if (!this.selectedSize && this.getProductSizes().length > 1) {
       this.showNotification('Select Size', 'Please select a size first!');
       return;

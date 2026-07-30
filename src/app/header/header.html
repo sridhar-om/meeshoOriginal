@@ -69,7 +69,8 @@
         </div>
         <div class="action-text-group">
           <span class="action-label">Profile</span>
-          <span class="action-sub">Login / Register</span>
+          <span class="action-sub" *ngIf="!authService.isLoggedIn()">Login / Register</span>
+          <span class="action-sub" *ngIf="authService.isLoggedIn()">{{ authService.currentUser()?.name }}</span>
         </div>
         <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none">
           <path d="M6 9l6 6 6-6" stroke="#4d4d4d" stroke-width="2" stroke-linecap="round"/>
@@ -77,11 +78,18 @@
 
         <!-- Profile Dropdown -->
         <div class="profile-dropdown">
-          <div class="dropdown-top">
+          <div class="dropdown-top" *ngIf="!authService.isLoggedIn()">
             <p class="dropdown-greeting">Hello, sign in</p>
             <p class="dropdown-sub">for the best experience</p>
-            <button class="dropdown-login-btn">Login / Register</button>
+            <a routerLink="/login" class="dropdown-login-btn" style="text-decoration: none; text-align: center; display: inline-block; width: 100%; box-sizing: border-box;">Login / Register</a>
           </div>
+
+          <div class="dropdown-top" *ngIf="authService.isLoggedIn()">
+            <p class="dropdown-greeting">Hello, {{ authService.currentUser()?.name }}</p>
+            <p class="dropdown-sub">{{ authService.currentUser()?.email }}</p>
+            <button (click)="logout()" class="dropdown-login-btn" style="background-color: #e53935;">Logout</button>
+          </div>
+
           <ul class="dropdown-menu">
             <li><a href="#">Orders & Returns</a></li>
             <li><a href="#">Coupons & Cashback</a></li>
