@@ -79,19 +79,19 @@
     <table class="supplier-table">
       <thead>
         <tr>
-          <th>Image (imageUrl)</th>
-          <th>Product Name (productName)</th>
-          <th>Category (category)</th>
-          <th>Description (description)</th>
-          <th>Price (price)</th>
-          <th>Stock (stock)</th>
+          <th>Image</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Price (in ₹)</th>
+          <th>Quantity</th>
           <th class="text-center">Actions</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let product of filteredProducts">
           <td class="img-cell">
-            <img [src]="product.imageUrl" [alt]="product.productName" (error)="product.imageUrl = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80'" />
+            <img [src]="product.imageUrl" [alt]="product.productName" loading="lazy" (error)="onImageError($event, product)" />
           </td>
           <td class="name-cell font-medium">{{ product.productName }}</td>
           <td>
@@ -122,8 +122,16 @@
           </td>
         </tr>
 
+        <!-- Loading State -->
+        <tr *ngIf="isLoading">
+          <td colspan="7" class="empty-state">
+            <div class="spinner"></div>
+            <p style="margin-top: 12px; font-weight: 500; color: #6b7280;">Loading products from database...</p>
+          </td>
+        </tr>
+
         <!-- Empty State -->
-        <tr *ngIf="filteredProducts.length === 0">
+        <tr *ngIf="!isLoading && filteredProducts.length === 0">
           <td colspan="7" class="empty-state">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5">
               <circle cx="12" cy="12" r="10"></circle>
@@ -141,14 +149,14 @@
 <div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h2>{{ isEditMode ? 'Edit Product' : 'Add New Supplier Product' }}</h2>
+      <h2>{{ isEditMode ? 'Edit Product' : 'Add New Product' }}</h2>
       <button class="close-btn" (click)="closeModal()">&times;</button>
     </div>
 
     <form (ngSubmit)="saveProduct()" class="modal-form">
       <div class="form-row">
         <div class="form-group flex-1">
-          <label>Product Name (productName) *</label>
+          <label>Product Name *</label>
           <input 
             type="text" 
             [(ngModel)]="formData.productName" 
@@ -158,7 +166,7 @@
           />
         </div>
         <div class="form-group flex-1">
-          <label>Category (category) *</label>
+          <label>Category *</label>
           <select [(ngModel)]="formData.category" name="category" required>
             <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
           </select>
@@ -166,7 +174,7 @@
       </div>
 
       <div class="form-group">
-        <label>Description (description)</label>
+        <label>Description</label>
         <textarea 
           rows="3" 
           [(ngModel)]="formData.description" 
@@ -177,9 +185,10 @@
 
       <div class="form-row">
         <div class="form-group flex-1">
-          <label>Price (price in ₹) *</label>
+          <label>Price (in ₹) *</label>
           <input 
             type="number" 
+            min="1"
             step="0.01" 
             [(ngModel)]="formData.price" 
             name="price" 
@@ -189,12 +198,13 @@
         </div>
 
         <div class="form-group flex-1">
-          <label>Stock Quantity (stock) *</label>
+          <label>Quantity (in number) *</label>
           <input 
             type="number" 
+            min="1"
             [(ngModel)]="formData.stock" 
             name="stock" 
-            placeholder="20" 
+            placeholder="20"
             required 
           />
         </div>

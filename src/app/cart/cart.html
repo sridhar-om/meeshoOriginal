@@ -12,7 +12,7 @@
 
       <div class="cart-item-card" *ngFor="let item of cartService.cartItems()">
         <div class="item-img-wrap">
-          <img [src]="item.product.image" [alt]="item.product.name" />
+          <img [src]="item.product.image" [alt]="item.product.name" loading="lazy" (error)="onImageError($event, item.product)" />
         </div>
         
         <div class="item-details-wrap">
@@ -40,7 +40,7 @@
             </div>
 
             <!-- Remove Button -->
-            <button class="remove-btn" (click)="remove(item)">
+            <button class="remove-btn" (click)="openRemoveModal(item)">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="3 6 5 6 21 6"></polyline>
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -137,6 +137,28 @@
     <button class="continue-btn" (click)="continueShopping()">
       Continue Shopping
     </button>
+  </div>
+
+  <!-- Remove Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="showRemoveModal" (click)="closeRemoveModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Remove Item</h3>
+        <button class="close-btn" (click)="closeRemoveModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to remove <strong>{{ itemToRemove?.product?.name }}</strong> from your cart?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeRemoveModal()">Cancel</button>
+        <button class="btn-remove" (click)="confirmRemove()">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-notification" *ngIf="showToast">
+    {{ toastMessage }}
   </div>
 
 </div>

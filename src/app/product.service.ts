@@ -1,4 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, of } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
+import { environment } from '../environment/environment';
+import { Productsmaster } from './services/productsmaster';
 
 export interface Product {
   id: number;
@@ -13,277 +18,169 @@ export interface Product {
   freeDelivery: boolean;
   badge?: string;
   sponsored?: boolean;
+  description?: string;
+  category?: string;
+  stock?: number;
+}
+
+export interface MappedProductData {
+  id: number;
+  productName: string;
+  category: string;
+  brand: string;
+  description: string;
+  price: number;
+  stock: number;
+  imageUrl: string;
+}
+
+export function getCategoryFallbackImage(category?: string, name?: string): string {
+  const cat = (category || '').toLowerCase();
+  const lowerName = (name || '').toLowerCase();
+
+  if (cat === 'beauty' || lowerName.includes('beauty')) {
+    return 'images/Beauty.webp';
+  } else if (cat === 'footwear' || lowerName.includes('flip flop') || lowerName.includes('shoe')) {
+    return 'images/FootWear.webp';
+  } else if (cat === 'home decor' || lowerName.includes('bag')) {
+    return 'images/HomeDecor.webp';
+  } else if (cat === 'men wear' || lowerName.includes('tshirt') || lowerName.includes('t-shirt')) {
+    return 'images/MensWear.webp';
+  } else if (cat === 'sarees' || lowerName.includes('saree') || lowerName.includes('pattu')) {
+    return 'images/sarees.webp';
+  } else if (cat === 'mobiles' || lowerName.includes('iphone') || lowerName.includes('mobile')) {
+    return 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=500&q=80';
+  } else if (cat === 'electronics' || lowerName.includes('laptop')) {
+    return 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=500&q=80';
+  }
+  return 'images/EthnicWear.webp';
+}
+
+export function getConsistentProductData(item: any): MappedProductData {
+  const id = Number(item.id ?? item.Id ?? item.productId ?? item.ProductId ?? item.mProductId ?? item.MProductId ?? item.userId ?? item.UserId ?? 0);
+  const productName = String(item.productName ?? item.ProductName ?? item.name ?? item.Name ?? '').trim();
+  const category = String(item.category ?? item.Category ?? '').trim();
+  const brand = String((item.brand ?? item.Brand ?? category) || 'Meesho Seller').trim();
+  const description = String(item.description ?? item.Description ?? '').trim();
+  const price = Number(item.price ?? item.Price ?? 0);
+  const stock = Number(item.stock ?? item.Stock ?? item.quantity ?? item.Quantity ?? 0);
+
+  let rawUrl = item.imageUrl ?? item.ImageUrl ?? item.image ?? item.Image;
+  let imageUrl = String(rawUrl || '').trim();
+  if (imageUrl === 'null' || imageUrl === 'undefined') {
+    imageUrl = '';
+  }
+
+  if (!imageUrl) {
+    imageUrl = getCategoryFallbackImage(category, productName);
+  }
+
+  return {
+    id,
+    productName,
+    category,
+    brand,
+    description,
+    price,
+    stock,
+    imageUrl
+  };
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProductService {
-  private products: Product[] = [
-    {
-      id: 1,
-      name: 'Floral Embroidered Anarkali Kurta',
-      image: './images/dress1.avif',
-      brand: 'Libas',
-      price: 349,
-      originalPrice: 1299,
-      discount: 73,
-      rating: 4.2,
-      ratingCount: 3421,
-      freeDelivery: true,
-      badge: 'Super Saver'
-    },
-    {
-      id: 2,
-      name: 'Printed Regular Fit Cotton T-Shirt',
-      image: './images/dress2.avif',
-      brand: 'HIGHLANDER',
-      price: 249,
-      originalPrice: 799,
-      discount: 69,
-      rating: 4.0,
-      ratingCount: 5102,
-      freeDelivery: true,
-      sponsored: true
-    },
-    {
-      id: 3,
-      name: 'Women Solid Straight Ethnic Dress',
-      image: './images/dress3.avif',
-      brand: 'AHIKA',
-      price: 399,
-      originalPrice: 1599,
-      discount: 75,
-      rating: 3.9,
-      ratingCount: 1892,
-      freeDelivery: false,
-      badge: 'Trending'
-    },
-    {
-      id: 4,
-      name: 'Pure Cotton Reversible Dohar',
-      image: './images/dress4.avif',
-      brand: 'Welhouse',
-      price: 499,
-      originalPrice: 2499,
-      discount: 80,
-      rating: 4.3,
-      ratingCount: 6781,
-      freeDelivery: true
-    },
-    {
-      id: 5,
-      name: 'Ethnic Motifs Woven Banarasi Saree',
-      image: './images/dress9.avif',
-      brand: 'Mitera',
-      price: 799,
-      originalPrice: 2999,
-      discount: 73,
-      rating: 4.5,
-      ratingCount: 9203,
-      freeDelivery: true,
-      badge: 'Top Seller'
-    },
-    {
-      id: 6,
-      name: 'Solid Round Neck Casual Hoodie',
-      image: './images/dress6.avif',
-      brand: 'BEWAKOOF',
-      price: 449,
-      originalPrice: 1499,
-      discount: 70,
-      rating: 4.1,
-      ratingCount: 2340,
-      freeDelivery: true
-    },
-    {
-      id: 7,
-      name: 'Women Floral Printed Chiffon Kurti',
-      image: './images/dress12.avif',
-      brand: 'Varanga',
-      price: 299,
-      originalPrice: 999,
-      discount: 70,
-      rating: 4.0,
-      ratingCount: 4512,
-      freeDelivery: false,
-      sponsored: true
-    },
-    {
-      id: 8,
-      name: 'Block Print Cotton Bedsheet Set',
-      image: './images/dress8.avif',
-      brand: 'Story@Home',
-      price: 599,
-      originalPrice: 1999,
-      discount: 70,
-      rating: 4.4,
-      ratingCount: 8912,
-      freeDelivery: true,
-      badge: 'Best Value'
-    },
-    {
-      id: 9,
-      name: 'Oxidised Silver Jhumka Earrings',
-      image: './images/dress7.avif',
-      brand: 'Shining Diva',
-      price: 149,
-      originalPrice: 699,
-      discount: 79,
-      rating: 4.2,
-      ratingCount: 12043,
-      freeDelivery: true
-    },
-    {
-      id: 10,
-      name: 'Casual Slip-On Canvas Shoes',
-      image: 'https://images.pexels.com/photos/1542085/pexels-photo-1542085.jpeg?auto=compress&cs=tinysrgb&w=400',
-      brand: 'Campus',
-      price: 599,
-      originalPrice: 1799,
-      discount: 67,
-      rating: 3.8,
-      ratingCount: 3210,
-      freeDelivery: false
-    },
-    {
-      id: 11,
-      name: 'Moisturising Vitamin C Face Serum',
-      image: 'https://images.pexels.com/photos/2113855/pexels-photo-2113855.jpeg?auto=compress&cs=tinysrgb&w=400',
-      brand: 'WOW Skin Science',
-      price: 299,
-      originalPrice: 899,
-      discount: 67,
-      rating: 4.6,
-      ratingCount: 21032,
-      freeDelivery: true,
-      badge: 'Bestseller'
-    },
-    {
-      id: 12,
-      name: 'Stainless Steel Water Bottle 1L',
-      image: 'https://images.pexels.com/photos/4397925/pexels-photo-4397925.jpeg?auto=compress&cs=tinysrgb&w=400',
-      brand: 'Milton',
-      price: 349,
-      originalPrice: 999,
-      discount: 65,
-      rating: 4.3,
-      ratingCount: 7652,
-      freeDelivery: true
-    },
-    {
-      id: 13,
-      name: 'Men Slim Fit Formal Trousers',
-      image: 'https://images.pexels.com/photos/1884581/pexels-photo-1884581.jpeg?auto=compress&cs=tinysrgb&w=400',
-      brand: 'Arrow',
-      price: 899,
-      originalPrice: 2499,
-      discount: 64,
-      rating: 4.1,
-      ratingCount: 4310,
-      freeDelivery: true,
-      sponsored: true
-    },
-    {
-      id: 14,
-      name: 'Bohemian Beaded Layered Necklace',
-      image: 'https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=400',
-      brand: 'Zaveri Pearls',
-      price: 199,
-      originalPrice: 799,
-      discount: 75,
-      rating: 4.0,
-      ratingCount: 5590,
-      freeDelivery: false
-    },
-    {
-      id: 15,
-      name: 'Sport Lace-Up Running Shoes',
-      image: './images/dress5.avif',
-      brand: 'Sparx',
-      price: 699,
-      originalPrice: 2199,
-      discount: 68,
-      rating: 4.2,
-      ratingCount: 9812,
-      freeDelivery: true,
-      badge: 'Flash Sale'
-    },
-    {
-      id: 16,
-      name: 'Wireless Bluetooth Neckband Earphones',
-      image: 'https://images.pexels.com/photos/3780681/pexels-photo-3780681.jpeg?auto=compress&cs=tinysrgb&w=400',
-      brand: 'boAt',
-      price: 799,
-      originalPrice: 2999,
-      discount: 73,
-      rating: 4.4,
-      ratingCount: 34210,
-      freeDelivery: true,
-      badge: 'Top Rated'
-    },
-    {
-      id: 17,
-      name: 'Oversized Graphic Cotton T-shirt',
-      image: 'https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg?auto=compress&cs=tinysrgb&w=400',
-      brand: 'RARE RABBIT',
-      price: 499,
-      originalPrice: 1499,
-      discount: 67,
-      rating: 4.3,
-      ratingCount: 1832,
-      freeDelivery: true
-    },
-    {
-      id: 18,
-      name: 'Ceramic Non-Stick Cooking Pan',
-      image: './images/dress10.avif',
-      brand: 'Wonderchef',
-      price: 999,
-      originalPrice: 2999,
-      discount: 67,
-      rating: 4.5,
-      ratingCount: 6210,
-      freeDelivery: true,
-      badge: 'New'
-    },
-    {
-      id: 19,
-      name: 'Women A-line Midi Skirt',
-      image: 'https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=400',
-      brand: 'MAX',
-      price: 399,
-      originalPrice: 1099,
-      discount: 64,
-      rating: 3.9,
-      ratingCount: 2130,
-      freeDelivery: false,
-      sponsored: true
-    },
-    {
-      id: 20,
-      name: 'Herbal Anti-Dandruff Shampoo 300ml',
-      image: 'https://images.pexels.com/photos/5632399/pexels-photo-5632399.jpeg?auto=compress&cs=tinysrgb&w=400',
-      brand: 'Mamaearth',
-      price: 199,
-      originalPrice: 499,
-      discount: 60,
-      rating: 4.1,
-      ratingCount: 18750,
-      freeDelivery: true
-    }
-  ];
+  private http = inject(HttpClient);
+  private productsMaster = inject(Productsmaster);
+  private api = `${environment.apiUrl}/MUsers`;
 
-  getProducts(): Product[] {
-    return this.products;
+  private productsCache: Product[] = [];
+
+  private fallbackProducts: Product[] = [];
+
+  fetchProducts(forceRefresh: boolean = false): Observable<Product[]> {
+    if (!forceRefresh && this.productsCache.length > 0) {
+      return of(this.productsCache);
+    }
+    return this.productsMaster.getProducts().pipe(
+      map(data => {
+        const list = Array.isArray(data) ? data : (data?.data || data?.result || []);
+        if (!list || list.length === 0) {
+          return this.fallbackProducts;
+        }
+        const mapped = list.map((item: any) => this.mapToProduct(item));
+        this.productsCache = mapped;
+        return mapped;
+      }),
+      catchError(err => {
+        console.error('Error fetching products from DB:', err);
+        return of(this.productsCache.length > 0 ? this.productsCache : this.fallbackProducts);
+      })
+    );
   }
 
-  getProductById(id: number): Product | undefined {
-    return this.products.find(p => p.id === id);
+  clearCache(): void {
+    this.productsCache = [];
+  }
+
+  getProducts(): Product[] {
+    return this.productsCache.length > 0 ? this.productsCache : this.fallbackProducts;
+  }
+
+  getProductById(id: number): Observable<Product | undefined> {
+    const cached = this.productsCache.find(p => p.id === id);
+    if (cached) {
+      return of(cached);
+    }
+
+    return this.http.get<any>(`${this.api}/GetProduct/${id}`).pipe(
+      map(data => {
+        if (data) {
+          return this.mapToProduct(data);
+        }
+        return this.getProducts().find(p => p.id === id);
+      }),
+      catchError(() => {
+        return this.fetchProducts().pipe(
+          map(prods => prods.find(p => p.id === id))
+        );
+      })
+    );
+  }
+
+  private mapToProduct(item: any): Product {
+    const data = getConsistentProductData(item);
+    const price = data.price;
+    const originalPrice = Number(item.originalPrice ?? item.OriginalPrice ?? (price > 0 ? Math.round(price * 1.4) : 999));
+    const discount = Number(item.discount ?? item.Discount ?? (price > 0 ? Math.round(((originalPrice - price) / originalPrice) * 100) : 25));
+    const rating = Number(item.rating ?? item.Rating ?? 4.2);
+    const ratingCount = Number(item.ratingCount ?? item.RatingCount ?? 1250);
+    const freeDelivery = Boolean(item.freeDelivery ?? item.FreeDelivery ?? true);
+    const badge = item.badge ?? item.Badge ?? (price < 500 ? 'Super Saver' : undefined);
+    const sponsored = Boolean(item.sponsored ?? item.Sponsored ?? false);
+
+    return {
+      id: data.id,
+      name: data.productName,
+      image: data.imageUrl,
+      brand: data.brand,
+      price,
+      originalPrice,
+      discount,
+      rating,
+      ratingCount,
+      freeDelivery,
+      badge,
+      sponsored,
+      description: data.description,
+      category: data.category,
+      stock: data.stock
+    };
   }
 
   getSlug(name: string): string {
-    return name
+    return (name || 'product')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)+/g, '');

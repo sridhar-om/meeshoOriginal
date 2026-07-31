@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Productsmaster } from '../services/productsmaster';
+import { ProductService, getConsistentProductData, getCategoryFallbackImage } from '../product.service';
 
 export interface SupplierProduct {
   id: number;
@@ -22,6 +23,7 @@ export interface SupplierProduct {
 })
 export class Supplier implements OnInit {
   products: SupplierProduct[] = [];
+  isLoading = true;
   
   // Search & Filter
   searchTerm = '';
@@ -47,37 +49,70 @@ export class Supplier implements OnInit {
   toastMessage = '';
   showToast = false;
 
-  categories = ['Electronics', 'Ethnic Wear', 'Sarees', 'Men Wear', 'Home Decor', 'Beauty', 'Footwear'];
+  categories = ['Electronics', 'Ethnic Wear', 'Sarees', 'Men Wear', 'Home Decor', 'Beauty', 'Footwear', 'Mobiles'];
 
-  constructor(private productService: Productsmaster) {}
+  constructor(
+    private productService: Productsmaster,
+    private appProductService: ProductService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
-    this.loadProducts();
+    this.loadProducts(true);
   }
 
-  loadProducts(): void {
+  private sanitizeImageUrl(rawUrl: any): string {
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed || trimmed === 'null' || trimmed === 'undefined') {
+      return '';
+    }
+    return trimmed;
+  }
+
+  onImageError(event: Event, product: SupplierProduct): void {
+    const target = event.target as HTMLImageElement;
+    const fallback = getCategoryFallbackImage(product.category, product.productName);
+    if (target && target.src !== fallback) {
+      target.src = fallback;
+      product.imageUrl = fallback;
+    }
+  }
+
+  loadProducts(showLoading: boolean = true): void {
+    if (showLoading) {
+      this.isLoading = true;
+      this.cdr.detectChanges();
+    }
     this.productService.getProducts().subscribe({
       next: (data: any) => {
         console.log('Backend response from GetAllProducts:', data);
-        // Map response to handle potential PascalCase or camelCase backend fields & primary keys
         const list = Array.isArray(data) ? data : (data?.data || data?.result || []);
-        this.products = list.map((item: any) => ({
-          id: item.id ?? item.Id ?? item.productId ?? item.ProductId ?? item.mProductId ?? item.MProductId ?? item.userId ?? item.UserId ?? 0,
-          productName: item.productName ?? item.ProductName ?? item.name ?? item.Name ?? '',
-          category: item.category ?? item.Category ?? 'Electronics',
-          description: item.description ?? item.Description ?? '',
-          price: item.price ?? item.Price ?? 0,
-          stock: item.stock ?? item.Stock ?? item.quantity ?? item.Quantity ?? 0,
-          imageUrl: item.imageUrl ?? item.ImageUrl ?? item.image ?? item.Image ?? ''
-        }));
+        this.products = list.map((item: any) => {
+          const mapped = getConsistentProductData(item);
+          return {
+            id: mapped.id,
+            productName: mapped.productName,
+            category: mapped.category,
+            description: mapped.description,
+            price: mapped.price,
+            stock: mapped.stock,
+            imageUrl: mapped.imageUrl
+          };
+        });
+        this.isLoading = false;
+        // Force immediate Angular view refresh so UI reflects products without delay
+        this.cdr.detectChanges();
+        // Invalidate main storefront product cache so changes reflect app-wide
+        this.appProductService.clearCache();
       },
       error: (err) => {
         console.error('Error loading products from database:', err);
+        this.isLoading = false;
+        this.cdr.detectChanges();
         this.triggerToast('Error connecting to backend database.');
       }
     });
   }
-
 
   get filteredProducts(): SupplierProduct[] {
     return this.products.filter(p => {
@@ -87,7 +122,7 @@ export class Supplier implements OnInit {
       const matchesSearch = name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
                             desc.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
                             cat.toLowerCase().includes(this.searchTerm.toLowerCase());
-      const matchesCategory = this.selectedCategory === 'All' || cat === this.selectedCategory;
+      const matchesCategory = this.selectedCategory === 'All' || cat.toLowerCase() === this.selectedCategory.toLowerCase();
       return matchesSearch && matchesCategory;
     });
   }
@@ -100,8 +135,8 @@ export class Supplier implements OnInit {
       productName: '',
       category: 'Electronics',
       description: '',
-      price: 0,
-      stock: 0,
+      price: 1,
+      stock: 1,
       imageUrl: ''
     };
     this.showModal = true;
@@ -116,20 +151,17 @@ export class Supplier implements OnInit {
 
   closeModal(): void {
     this.showModal = false;
+    this.cdr.detectChanges();
   }
 
   saveProduct(): void {
     if (!this.formData.productName.trim()) {
-      alert('Please enter a Product Name.');
+      this.triggerToast('Please enter a Product Name.');
       return;
     }
-    if (this.formData.price < 0 || this.formData.stock < 0) {
-      alert('Price and Stock cannot be negative.');
+    if (this.formData.price < 1 || this.formData.stock < 1) {
+      this.triggerToast('Price and Quantity must be at least 1.');
       return;
-    }
-
-    if (!this.formData.imageUrl.trim()) {
-      this.formData.imageUrl = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80';
     }
 
     const isEdit = this.isEditMode;
@@ -145,6 +177,7 @@ export class Supplier implements OnInit {
       if (index !== -1) {
         this.products[index] = { ...updatedForm, id: currentId };
       }
+      this.cdr.detectChanges();
       this.triggerToast('Product updated successfully!');
 
       const payload = {
@@ -158,56 +191,62 @@ export class Supplier implements OnInit {
       // 3. Perform backend API sync in background
       this.productService.updateProduct(currentId, payload).subscribe({
         next: () => {
-          this.loadProducts();
+          this.loadProducts(false);
         },
         error: (err) => {
           console.log('Update backend response:', err);
-          this.loadProducts();
+          this.loadProducts(false);
         }
       });
     } else {
-      // Add Product
-      this.triggerToast('Adding product...');
+      // Add Product: Optimistically insert into local list immediately
+      const tempId = Date.now();
+      const optimisticProduct: SupplierProduct = {
+        ...updatedForm,
+        id: tempId
+      };
+      this.products = [optimisticProduct, ...this.products];
+      this.cdr.detectChanges();
+      this.triggerToast('Product added successfully!');
+
       const { id, ...newProduct } = updatedForm;
 
       this.productService.addProduct(newProduct).subscribe({
         next: () => {
-          this.triggerToast('Product added successfully!');
-          this.loadProducts();
+          this.loadProducts(false);
         },
         error: (err) => {
           console.log('Add backend response:', err);
-          this.loadProducts();
+          this.loadProducts(false);
         }
       });
     }
   }
 
   deleteProduct(id: number, name: string): void {
-    if (confirm(`Are you sure you want to delete "${name}"?`)) {
-      // Optimistically remove from list immediately
-      this.products = this.products.filter(p => p.id !== id);
-      this.triggerToast('Product deleted successfully!');
+    // Optimistically remove from list immediately
+    this.products = this.products.filter(p => p.id !== id);
+    this.cdr.detectChanges();
+    this.triggerToast(`Deleted "${name}" successfully!`);
 
-      this.productService.deleteProduct(id).subscribe({
-        next: () => {
-          this.loadProducts();
-        },
-        error: (err) => {
-          console.log('Delete backend response:', err);
-          this.loadProducts();
-        }
-      });
-    }
+    this.productService.deleteProduct(id).subscribe({
+      next: () => {
+        this.loadProducts(false);
+      },
+      error: (err) => {
+        console.log('Delete backend response:', err);
+        this.loadProducts(false);
+      }
+    });
   }
-
-
 
   triggerToast(msg: string): void {
     this.toastMessage = msg;
     this.showToast = true;
+    this.cdr.detectChanges();
     setTimeout(() => {
       this.showToast = false;
+      this.cdr.detectChanges();
     }, 3000);
   }
 }

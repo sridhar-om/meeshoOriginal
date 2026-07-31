@@ -38,20 +38,17 @@ export class Login {
 
     this.isLoading = true;
 
-    // Simulate network delay for smooth UX
-    setTimeout(() => {
+    this.authService.loginApi(this.email, this.password).subscribe(result => {
       this.isLoading = false;
-      const result = this.authService.login(this.email, this.password);
-
       if (result.success) {
         this.successMessage = `Welcome back, ${result.user?.name}! Redirecting...`;
         setTimeout(() => {
           this.router.navigate(['/']);
-        }, 1200);
+        }, 1000);
       } else {
         this.errorMessage = result.message || 'Invalid email or password.';
       }
-    }, 400);
+    });
   }
 
   fillStaticCredentials(email: string, pass: string): void {

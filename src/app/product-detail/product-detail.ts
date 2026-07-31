@@ -39,15 +39,15 @@ export class ProductDetail implements OnInit {
       const idStr = params.get('id');
       if (idStr) {
         const id = parseInt(idStr, 10);
-        this.product = this.productService.getProductById(id);
-        if (this.product) {
-          // Initialize sizes price mappings
-          const sizes = this.getProductSizes();
-          sizes.forEach(size => {
-            // Apply slight variations for size prices, or match base price
-            this.sizePrices[size] = this.product!.price;
-          });
-        }
+        this.productService.getProductById(id).subscribe(p => {
+          this.product = p;
+          if (this.product) {
+            const sizes = this.getProductSizes();
+            sizes.forEach(size => {
+              this.sizePrices[size] = this.product!.price;
+            });
+          }
+        });
       }
     });
   }
@@ -118,10 +118,7 @@ export class ProductDetail implements OnInit {
   }
 
   addToCart() {
-    if (!this.selectedSize && this.getProductSizes().length > 1) {
-      this.showNotification('Select Size', 'Please select a size first!');
-      return;
-    }
+    
     if (this.product) {
       this.cartService.addToCart(this.product, this.selectedSize || 'Free Size', 1);
       this.showNotification('Added to Cart', `${this.product.name} (${this.selectedSize || 'Free Size'}) has been added to your cart!`);
@@ -134,10 +131,7 @@ export class ProductDetail implements OnInit {
       return;
     }
 
-    if (!this.selectedSize && this.getProductSizes().length > 1) {
-      this.showNotification('Select Size', 'Please select a size first!');
-      return;
-    }
+    
     if (this.product) {
       this.cartService.addToCart(this.product, this.selectedSize || 'Free Size', 1);
       this.router.navigate(['/cart']);

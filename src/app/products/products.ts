@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductService, Product } from '../product.service';
+import { ProductService, Product, getCategoryFallbackImage } from '../product.service';
 
 @Component({
   selector: 'app-products',
@@ -11,19 +11,41 @@ import { ProductService, Product } from '../product.service';
 })
 export class Products implements OnInit {
   private productService = inject(ProductService);
+  private cdr = inject(ChangeDetectorRef);
 
-  totalResults = 120;
+  totalResults = 0;
   currentPage = 1;
   pageSize = 20;
 
   products: Product[] = [];
+  isLoading = true;
 
   ngOnInit() {
-    this.products = this.productService.getProducts();
+    this.loadProducts();
+  }
+
+  loadProducts(): void {
+    this.isLoading = true;
+    this.cdr.markForCheck();
+    this.productService.fetchProducts().subscribe(prods => {
+      this.products = prods;
+      this.totalResults = prods.length;
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    });
+  }
+
+  onImageError(event: Event, p: Product): void {
+    const target = event.target as HTMLImageElement;
+    const fallback = getCategoryFallbackImage(p.category, p.name);
+    if (target && target.src !== fallback) {
+      target.src = fallback;
+      p.image = fallback;
+    }
   }
 
   get totalPages(): number {
-    return Math.ceil(this.totalResults / this.pageSize);
+    return Math.ceil(this.totalResults / this.pageSize) || 1;
   }
 
   get pages(): number[] {
