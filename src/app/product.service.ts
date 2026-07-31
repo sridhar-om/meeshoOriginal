@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
@@ -38,20 +38,20 @@ export function getCategoryFallbackImage(category?: string, name?: string): stri
   const cat = (category || '').toLowerCase();
   const lowerName = (name || '').toLowerCase();
 
-  if (cat === 'beauty' || lowerName.includes('beauty')) {
+  if (cat === 'beauty' || lowerName.includes('beauty') || lowerName.includes('coffee') || lowerName.includes('cream') || lowerName.includes('lotion')) {
     return 'images/Beauty.webp';
-  } else if (cat === 'footwear' || lowerName.includes('flip flop') || lowerName.includes('shoe')) {
+  } else if (cat === 'footwear' || lowerName.includes('footwear') || lowerName.includes('flip flop') || lowerName.includes('shoe') || lowerName.includes('slipper') || lowerName.includes('sandal')) {
     return 'images/FootWear.webp';
-  } else if (cat === 'home decor' || lowerName.includes('bag')) {
+  } else if (cat === 'home decor' || lowerName.includes('home') || lowerName.includes('decor') || lowerName.includes('bag') || lowerName.includes('whey') || lowerName.includes('protein') || lowerName.includes('supplement') || lowerName.includes('op')) {
     return 'images/HomeDecor.webp';
-  } else if (cat === 'men wear' || lowerName.includes('tshirt') || lowerName.includes('t-shirt')) {
+  } else if (cat === 'men wear' || lowerName.includes('men') || lowerName.includes('tshirt') || lowerName.includes('t-shirt') || lowerName.includes('shirt') || lowerName.includes('pant') || lowerName.includes('jeans')) {
     return 'images/MensWear.webp';
-  } else if (cat === 'sarees' || lowerName.includes('saree') || lowerName.includes('pattu')) {
+  } else if (cat === 'sarees' || lowerName.includes('saree') || lowerName.includes('pattu') || lowerName.includes('silk') || lowerName.includes('kurti') || lowerName.includes('ethnic')) {
     return 'images/sarees.webp';
-  } else if (cat === 'mobiles' || lowerName.includes('iphone') || lowerName.includes('mobile')) {
+  } else if (cat === 'mobiles' || lowerName.includes('mobiles') || lowerName.includes('mobile') || lowerName.includes('phone') || lowerName.includes('realme') || lowerName.includes('iphone') || lowerName.includes('samsung') || lowerName.includes('oneplus')) {
     return 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=500&q=80';
-  } else if (cat === 'electronics' || lowerName.includes('laptop')) {
-    return 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=500&q=80';
+  } else if (cat === 'electronics' || lowerName.includes('electronics') || lowerName.includes('headphone') || lowerName.includes('headset') || lowerName.includes('earphone') || lowerName.includes('laptop') || lowerName.includes('audio') || lowerName.includes('gadget')) {
+    return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=1170&auto=format&fit=crop';
   }
   return 'images/EthnicWear.webp';
 }
@@ -96,8 +96,14 @@ export class ProductService {
   private api = `${environment.apiUrl}/MUsers`;
 
   private productsCache: Product[] = [];
-
   private fallbackProducts: Product[] = [];
+
+  private searchQuerySignal = signal<string>('');
+  public searchQuery = this.searchQuerySignal.asReadonly();
+
+  setSearchQuery(query: string): void {
+    this.searchQuerySignal.set(query || '');
+  }
 
   fetchProducts(forceRefresh: boolean = false): Observable<Product[]> {
     if (!forceRefresh && this.productsCache.length > 0) {

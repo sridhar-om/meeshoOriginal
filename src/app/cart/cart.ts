@@ -31,7 +31,21 @@ export class Cart {
     }
   }
 
+  get hasStockExceeded(): boolean {
+    return this.cartService.cartItems().some(item => this.isItemStockExceeded(item));
+  }
+
+  isItemStockExceeded(item: CartItem): boolean {
+    const stock = item.product.stock;
+    return stock !== undefined && stock !== null && item.quantity > stock;
+  }
+
   increment(item: CartItem) {
+    const stock = item.product.stock;
+    if (stock !== undefined && stock !== null && item.quantity >= stock) {
+      this.triggerToast(`Cannot select more than available stock (${stock} units) for ${item.product.name}.`);
+      return;
+    }
     this.cartService.updateQuantity(item.id, item.quantity + 1);
   }
 
@@ -60,10 +74,31 @@ export class Cart {
     this.closeRemoveModal();
   }
 
-  placeOrder() {
+  showPlaceOrderModal = false;
+
+  openPlaceOrderModal() {
+    if (this.hasStockExceeded) {
+      const exceededItem = this.cartService.cartItems().find(item => this.isItemStockExceeded(item));
+      const msg = exceededItem
+        ? `Cannot place order: Quantity for ${exceededItem.product.name} exceeds available stock (${exceededItem.product.stock} units).`
+        : 'Cannot place order: Quantity of some products exceeds available stock.';
+      this.triggerToast(msg);
+      return;
+    }
+    this.showPlaceOrderModal = true;
+    this.cdr.detectChanges();
+  }
+
+  closePlaceOrderModal() {
+    this.showPlaceOrderModal = false;
+    this.cdr.detectChanges();
+  }
+
+  confirmPlaceOrder() {
     this.isOrderPlaced = true;
     this.cartService.placeOrder();
     this.triggerToast('Order placed successfully!');
+    this.closePlaceOrderModal();
   }
 
   continueShopping() {

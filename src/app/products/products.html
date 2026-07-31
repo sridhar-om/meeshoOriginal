@@ -3,7 +3,8 @@
   <!-- Results bar -->
   <div class="results-bar">
     <p class="results-count">
-      Showing <strong>1–{{ pageSize }}</strong> of <strong>{{ totalResults }}</strong> results
+      Showing <strong>1–{{ filteredProducts.length }}</strong> of <strong>{{ filteredProducts.length }}</strong> results
+      <span *ngIf="productService.searchQuery().trim()"> for "<strong>{{ productService.searchQuery().trim() }}</strong>"</span>
     </p>
   </div>
 
@@ -20,11 +21,11 @@
   </div>
 
   <!-- Product grid -->
-  <div class="products-grid" *ngIf="!isLoading">
+  <div class="products-grid" *ngIf="!isLoading && filteredProducts.length > 0">
     <a
       [routerLink]="['/', getSlug(p.name), 'p', p.id]"
       class="product-card"
-      *ngFor="let p of products; let i = index"
+      *ngFor="let p of filteredProducts; let i = index"
       [style.animation-delay]="(i * 0.04) + 's'"
     >
       <!-- Wishlist btn -->
@@ -137,6 +138,16 @@
         <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
       </svg>
     </button>
+  </div>
+
+  <!-- Empty Search Results -->
+  <div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 48px 24px; text-align: center; margin: 30px 0;" *ngIf="!isLoading && filteredProducts.length === 0">
+    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#9f2089" stroke-width="1.5" style="margin-bottom: 12px;">
+      <circle cx="11" cy="11" r="8"/>
+      <path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+    </svg>
+    <h3 style="font-size: 18px; color: #111827; margin: 0 0 6px 0;">No products found</h3>
+    <p style="font-size: 14px; color: #6b7280; margin: 0;">We couldn't find any products matching "<strong>{{ productService.searchQuery() }}</strong>". Try searching for sarees, mobiles, headphones, etc.</p>
   </div>
 
 </div>

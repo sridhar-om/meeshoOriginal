@@ -1,0 +1,91 @@
+<div class="orders-page-container">
+  
+  <div class="orders-header">
+    <div class="header-title-wrap">
+      <h2>My Orders</h2>
+      <p class="sub-title" *ngIf="!isLoading">Total <strong>{{ orders.length }}</strong> order item{{ orders.length !== 1 ? 's' : '' }} placed ({{ groupedOrders.length }} order{{ groupedOrders.length !== 1 ? 's' : '' }})</p>
+    </div>
+  </div>
+
+  <!-- Loading State Skeleton -->
+  <div class="orders-list-wrap" *ngIf="isLoading">
+    <div class="order-card skeleton-card" *ngFor="let item of [1,2,3]">
+      <div class="skeleton-header"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-img"></div>
+        <div class="skeleton-lines">
+          <div class="sk-line short"></div>
+          <div class="sk-line medium"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-orders-container" *ngIf="!isLoading && groupedOrders.length === 0">
+    <div class="empty-icon-wrap">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#9f2089" stroke-width="1.5">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+    </div>
+    <h3>No Orders Placed Yet</h3>
+    <p>You haven't placed any orders yet. Explore our products and start shopping!</p>
+    <a routerLink="/" class="shop-now-btn">Start Shopping</a>
+  </div>
+
+  <!-- Grouped Orders List -->
+  <div class="orders-list-wrap" *ngIf="!isLoading && groupedOrders.length > 0">
+    <div class="order-card" *ngFor="let group of groupedOrders">
+      
+      <!-- Order Card Header -->
+      <div class="order-card-header">
+        <div class="order-meta-info">
+          <span class="order-id">{{ group.displayOrderIds }}</span>
+          <span class="dot-separator">•</span>
+          <span class="order-date">{{ formatDate(group.orderDate) }}</span>
+          <span class="dot-separator" *ngIf="group.items.length > 1">•</span>
+          <span class="items-count-tag" *ngIf="group.items.length > 1">{{ group.items.length }} Items</span>
+        </div>
+        <div class="status-badge-wrap">
+          <span class="status-badge" [class.confirmed]="group.orderStatus.toLowerCase() === 'confirmed'">
+            <span class="status-dot"></span>
+            {{ group.orderStatus }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Order Items List inside card -->
+      <div class="order-card-items">
+        <div class="order-card-body" *ngFor="let item of group.items" [class.has-border]="group.items.length > 1">
+          <div class="order-img-wrap">
+            <img [src]="item.imageUrl" [alt]="item.productName" loading="lazy" (error)="onImageError($event, item)" />
+          </div>
+
+          <div class="order-details-wrap">
+            <span class="order-category">{{ item.category }}</span>
+            <h3 class="order-product-name">{{ item.productName }}</h3>
+            
+            <div class="order-pricing-row">
+              <span class="unit-price">Price: ₹{{ item.price }}</span>
+              <span class="unit-qty">Qty: {{ item.quantity }}</span>
+            </div>
+          </div>
+
+          <div class="order-total-wrap">
+            <span class="total-label">Amount</span>
+            <span class="total-value">₹{{ item.totalAmount }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Card Footer (Grand total for grouped order) -->
+      <div class="order-card-footer" *ngIf="group.items.length > 1">
+        <span class="grand-total-label">Grand Total:</span>
+        <span class="grand-total-value">₹{{ group.totalAmount }}</span>
+      </div>
+
+    </div>
+  </div>
+
+</div>

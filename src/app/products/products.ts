@@ -10,7 +10,7 @@ import { ProductService, Product, getCategoryFallbackImage } from '../product.se
   styleUrl: './products.css',
 })
 export class Products implements OnInit {
-  private productService = inject(ProductService);
+  public productService = inject(ProductService);
   private cdr = inject(ChangeDetectorRef);
 
   totalResults = 0;
@@ -19,6 +19,23 @@ export class Products implements OnInit {
 
   products: Product[] = [];
   isLoading = true;
+
+  get filteredProducts(): Product[] {
+    // Only include products with stock/quantity > 0 (exclude 0 quantity items)
+    const availableProducts = this.products.filter(p => p.stock === undefined || p.stock === null || p.stock > 0);
+
+    const q = (this.productService.searchQuery() || '').trim().toLowerCase();
+    if (!q) {
+      return availableProducts;
+    }
+    return availableProducts.filter(p => {
+      const name = (p.name || '').toLowerCase();
+      const cat = (p.category || '').toLowerCase();
+      const brand = (p.brand || '').toLowerCase();
+      const desc = (p.description || '').toLowerCase();
+      return name.includes(q) || cat.includes(q) || brand.includes(q) || desc.includes(q);
+    });
+  }
 
   ngOnInit() {
     this.loadProducts();

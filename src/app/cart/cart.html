@@ -20,6 +20,9 @@
             <span class="item-brand">{{ item.product.brand }}</span>
             <h3 class="item-name">{{ item.product.name }}</h3>
             <span class="item-size-badge">Size: {{ item.size }}</span>
+            <span class="stock-warning-tag" *ngIf="isItemStockExceeded(item)">
+              ⚠️ Quantity exceeds available stock (Only {{ item.product.stock }} in stock)
+            </span>
           </div>
 
           <div class="item-actions-row">
@@ -91,7 +94,12 @@
           <span>Yay! You save <strong>₹{{ cartService.cartSavings() }}</strong> on this order!</span>
         </div>
 
-        <button class="place-order-btn" (click)="placeOrder()">
+        <button 
+          class="place-order-btn" 
+          [disabled]="hasStockExceeded"
+          [class.disabled-btn]="hasStockExceeded"
+          (click)="openPlaceOrderModal()"
+        >
           Place Order
         </button>
       </div>
@@ -152,6 +160,23 @@
       <div class="modal-footer">
         <button class="btn-cancel" (click)="closeRemoveModal()">Cancel</button>
         <button class="btn-remove" (click)="confirmRemove()">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Place Order Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="showPlaceOrderModal" (click)="closePlaceOrderModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Confirm Order</h3>
+        <button class="close-btn" (click)="closePlaceOrderModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Please confirm to buy <strong>{{ cartService.cartCount() }} item{{ cartService.cartCount() > 1 ? 's' : '' }}</strong> for <strong>₹{{ cartService.cartTotal() }}</strong>.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closePlaceOrderModal()">Cancel</button>
+        <button class="btn-confirm-buy" (click)="confirmPlaceOrder()">Confirm & Buy</button>
       </div>
     </div>
   </div>

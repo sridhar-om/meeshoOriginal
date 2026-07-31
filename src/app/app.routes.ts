@@ -6,6 +6,7 @@ import { ProductDetail } from './product-detail/product-detail';
 import { Cart } from './cart/cart';
 import { Login } from './login/login';
 import { Supplier } from './supplier/supplier';
+import { OrdersHistory } from './orders-history/orders-history';
 
 export const routes: Routes = [
     {
@@ -32,10 +33,10 @@ export const routes: Routes = [
         path: 'become-a-supplier',
         component: Supplier
     },
-    // {
-    //     path:'T-Shirts',
-    //     component:Tshirts
-    // },
+    {
+        path: 'orders-history',
+        component: OrdersHistory
+    },
     {
         path:'Sarees',
         component:Sarees

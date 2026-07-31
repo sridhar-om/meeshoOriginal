@@ -52,59 +52,65 @@ export class CartService {
   }
 
   loadCartFromDb(userId: number = this.defaultUserId): void {
-    this.http.get<any>(`${this.api}/GetCart/${userId}`).subscribe({
-      next: (data) => {
-        console.log('GetCart API response:', data);
-        const list = Array.isArray(data) ? data : (data?.data || data?.result || []);
-        if (list && list.length > 0) {
-          const mappedItems: CartItem[] = list.map((item: any) => {
-            const cartId = item.cartId ?? item.CartId ?? item.id ?? item.Id ?? 0;
-            const pId = item.productId ?? item.ProductId ?? item.product?.id ?? item.product?.Id ?? 0;
-            const qty = item.quantity ?? item.Quantity ?? 1;
-            const size = item.size ?? item.Size ?? 'Free Size';
+    this.productService.fetchProducts().subscribe(allProducts => {
+      this.http.get<any>(`${this.api}/GetCart/${userId}`).subscribe({
+        next: (data) => {
+          console.log('GetCart API response:', data);
+          const list = Array.isArray(data) ? data : (data?.data || data?.result || []);
+          if (list && list.length > 0) {
+            const mappedItems: CartItem[] = list.map((item: any) => {
+              const cartId = item.cartId ?? item.CartId ?? item.id ?? item.Id ?? 0;
+              const pId = item.productId ?? item.ProductId ?? item.product?.id ?? item.product?.Id ?? 0;
+              const qty = item.quantity ?? item.Quantity ?? 1;
+              const size = item.size ?? item.Size ?? 'Free Size';
 
-            const foundInCache = this.productService.getProducts().find(p => p.id === (pId || cartId));
+              const targetId = pId || cartId;
+              const foundInCache = allProducts.find(p => p.id === targetId);
 
-            let productObj: Product;
-            if (foundInCache) {
-              productObj = { ...foundInCache };
-            } else {
-              const mapped = getConsistentProductData(item);
-              const price = mapped.price > 0 ? mapped.price : Number(item.price ?? item.Price ?? 0);
-              const origPrice = Number(item.originalPrice ?? item.OriginalPrice ?? (price > 0 ? Math.round(price * 1.4) : 999));
+              let productObj: Product;
+              if (foundInCache) {
+                productObj = { ...foundInCache };
+              } else {
+                const mapped = getConsistentProductData(item);
+                const price = mapped.price > 0 ? mapped.price : Number(item.price ?? item.Price ?? 0);
+                const origPrice = Number(item.originalPrice ?? item.OriginalPrice ?? (price > 0 ? Math.round(price * 1.4) : 999));
 
-              productObj = {
-                id: pId || cartId,
-                name: mapped.productName || String(item.productName ?? item.ProductName ?? 'Product').trim(),
-                image: mapped.imageUrl,
-                brand: mapped.brand || String(item.brand ?? item.Brand ?? 'Meesho Seller').trim(),
-                price,
-                originalPrice: origPrice,
-                discount: Math.round(((origPrice - price) / origPrice) * 100) || 0,
-                rating: 4.2,
-                ratingCount: 1250,
-                freeDelivery: true,
-                category: mapped.category
+                productObj = {
+                  id: targetId,
+                  name: mapped.productName || String(item.productName ?? item.ProductName ?? 'Product').trim(),
+                  image: mapped.imageUrl,
+                  brand: mapped.brand || String(item.brand ?? item.Brand ?? 'Meesho Seller').trim(),
+                  price,
+                  originalPrice: origPrice,
+                  discount: Math.round(((origPrice - price) / origPrice) * 100) || 0,
+                  rating: 4.2,
+                  ratingCount: 1250,
+                  freeDelivery: true,
+                  category: mapped.category
+                };
+              }
+
+              return {
+                id: `${cartId || pId}-${size}`,
+                cartId,
+                productId: pId,
+                product: productObj,
+                size,
+                quantity: qty
               };
-            }
+            });
 
-            return {
-              id: `${cartId || pId}-${size}`,
-              cartId,
-              productId: pId,
-              product: productObj,
-              size,
-              quantity: qty
-            };
-          });
-
-          this.cartItemsSignal.set(mappedItems);
-          this.saveLocalCart(mappedItems);
+            this.cartItemsSignal.set(mappedItems);
+            this.saveLocalCart(mappedItems);
+          } else {
+            this.cartItemsSignal.set([]);
+            this.saveLocalCart([]);
+          }
+        },
+        error: (err) => {
+          console.error('Error fetching cart from DB:', err);
         }
-      },
-      error: (err) => {
-        console.error('Error fetching cart from DB:', err);
-      }
+      });
     });
   }
 
@@ -238,27 +244,26 @@ export class CartService {
       return;
     }
 
-    const requests = items.map(item => {
-      const pId = item.productId || item.product.id || item.cartId || 0;
-      const payload = {
-        userId,
-        productId: pId
-      };
-      return this.http.post(`${this.api}/PlaceOrder`, payload, { responseType: 'text' }).pipe(
-        catchError(err => {
-          console.error(`Error placing order for productId ${pId}:`, err);
-          return of(null);
-        })
-      );
-    });
+    const payload = {
+      userId,
+      items: items.map(item => ({
+        productId: item.productId || item.product.id || item.cartId || 0,
+        quantity: item.quantity
+      }))
+    };
 
-    forkJoin(requests).subscribe({
+    this.http.post<any>(`${this.api}/PlaceOrder`, payload).pipe(
+      catchError(err => {
+        console.error('PlaceOrder API error:', err);
+        return of(null);
+      })
+    ).subscribe({
       next: (res) => {
         console.log('PlaceOrder API response:', res);
         this.clearCart(userId);
       },
       error: (err) => {
-        console.error('PlaceOrder batch error:', err);
+        console.error('PlaceOrder subscription error:', err);
         this.clearCart(userId);
       }
     });
